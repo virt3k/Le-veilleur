@@ -64,6 +64,10 @@ button.go{background:var(--gold);color:#2a1d00;font-weight:700}
 .xin{width:84px;padding:8px}
 .xb{background:#2a9bd6;color:#fff}
 .fl{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+.job{display:block;font:13px/1.2 system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.add .j{flex:1 1 120px}
+.bar2{display:flex;justify-content:flex-end;margin-bottom:10px}
+.top{align-items:flex-start}
 @media (prefers-reduced-motion:reduce){.trail,.fill,.xg i{transition:none}}
 </style>
 </head>
@@ -71,9 +75,11 @@ button.go{background:var(--gold);color:#2a1d00;font-weight:700}
 <div class="wrap">
 <h1>Le Veilleur</h1>
 <div class="turn"><span id="rd">Tour 1</span><button class="go" id="nx">Tour suivant</button><button id="rs" aria-label="Remettre au tour 1">↺</button></div>
+<div class="bar2"><button id="ra">Reset PV et états</button></div>
 <div class="msg" id="msg" role="status"></div>
 <div class="add">
 <input class="n" id="nm" placeholder="Nom du joueur" aria-label="Nom du joueur" autocomplete="off">
+<input class="j" id="jb" list="jobs" placeholder="Profession" aria-label="Profession" autocomplete="off"><datalist id="jobs"><option value="Guerrier"><option value="Mage"><option value="Voleur"><option value="Prêtre"><option value="Rôdeur"><option value="Barde"><option value="Paladin"><option value="Druide"><option value="Barbare"></datalist>
 <input class="m" id="mx" type="number" min="1" inputmode="numeric" placeholder="PV" aria-label="PV max">
 <button class="go" id="addb">Ajouter</button>
 </div>
@@ -100,11 +106,11 @@ function xpMain(p){
 function card(p){
  var sh=p.shown==null?pct(p):p.shown;
  var chips=p.st.map(function(s){var d=p.dur&&p.dur[s];return '<span class="chip on">'+esc(s)+' <button class="cb" data-act="dm" data-s="'+esc(s)+'" aria-label="Moins un tour">−</button><b>'+(d?d+' t.':'∞')+'</b><button class="cb" data-act="dp" data-s="'+esc(s)+'" aria-label="Plus un tour">+</button><button class="cb" data-act="tog" data-s="'+esc(s)+'" aria-label="Enlever">✕</button></span>'}).join("");
- var panel="";var ep=p.ed?'<div class="panel"><div class="row" style="margin:0"><label class="fl">Nom<input class="en" value="'+esc(p.name)+'" style="width:140px"></label><label class="fl">PV max<input class="em" type="number" inputmode="numeric" value="'+p.max+'" style="width:80px"></label><label class="fl">Niveau<input class="el" type="number" inputmode="numeric" value="'+(p.lvl||1)+'" style="width:70px"></label><button class="go" data-act="editok">Enregistrer</button></div></div>':'';
+ var panel="";var ep=p.ed?'<div class="panel"><div class="row" style="margin:0"><label class="fl">Nom<input class="en" value="'+esc(p.name)+'" style="width:140px"></label><label class="fl">PV max<input class="em" type="number" inputmode="numeric" value="'+p.max+'" style="width:80px"></label><label class="fl">Profession<input class="ej" list="jobs" value="'+esc(p.job||"")+'" style="width:120px"></label><label class="fl">Niveau<input class="el" type="number" inputmode="numeric" value="'+(p.lvl||1)+'" style="width:70px"></label><button class="go" data-act="editok">Enregistrer</button></div></div>':'';
  if(p.open){
   panel='<div class="panel"><div class="chips">'+ST.map(function(s){return '<button class="chip'+(p.st.indexOf(s)>-1?' on':'')+'" data-act="tog" data-s="'+s+'">'+s+'</button>'}).join("")+'</div><div class="row" style="margin:0"><input class="cs" placeholder="Autre état…" aria-label="État personnalisé"><button data-act="cust">Ajouter</button></div></div>';
  }
- return '<div class="card" data-id="'+p.id+'"><div class="top"><span class="name">'+esc(p.name)+(p.hp<=0?'<span class="ko">K.O.</span>':'')+'</span><span class="pv">'+p.hp+' <small>/ '+p.max+'</small></span></div>'
+ return '<div class="card" data-id="'+p.id+'"><div class="top"><span class="name">'+esc(p.name)+(p.hp<=0?'<span class="ko">K.O.</span>':'')+(p.job?'<span class="job">'+esc(p.job)+'</span>':'')+'</span><span class="pv">'+p.hp+' <small>/ '+p.max+'</small></span></div>'
  +'<div class="gauge"><i class="trail" style="width:'+sh+'%"></i><i class="fill '+cls(p)+'" style="width:'+sh+'%"></i></div>'
  +'<div class="chips">'+chips+'</div>'
  +'<div class="row"><button class="dmg" data-act="q" data-n="-5">−5</button><button class="dmg" data-act="q" data-n="-1">−1</button><button class="heal" data-act="q" data-n="1">+1</button><button class="heal" data-act="q" data-n="5">+5</button>'
@@ -130,10 +136,17 @@ document.getElementById("addb").onclick=function(){
  var n=document.getElementById("nm"),m=document.getElementById("mx");
  var max=parseInt(m.value,10);
  if(!n.value.trim()||!(max>0)){(n.value.trim()?m:n).focus();return}
- P.push({id:Date.now()+""+Math.floor(Math.random()*1000),name:n.value.trim(),max:max,hp:max,st:[],open:false});
- n.value="";m.value="";n.focus();render();
+ P.push({id:Date.now()+""+Math.floor(Math.random()*1000),name:n.value.trim(),job:document.getElementById("jb").value.trim(),max:max,hp:max,st:[],open:false});
+ n.value="";m.value="";document.getElementById("jb").value="";n.focus();render();
 };
-document.getElementById("nm").onkeydown=document.getElementById("mx").onkeydown=function(e){if(e.key==="Enter")document.getElementById("addb").click()};
+document.getElementById("nm").onkeydown=document.getElementById("jb").onkeydown=document.getElementById("mx").onkeydown=function(e){if(e.key==="Enter")document.getElementById("addb").click()};
+var rc=false,rt;
+function rback(){rc=false;var b=document.getElementById("ra");b.textContent="Reset PV et états";b.style.background="";b.style.color=""}
+document.getElementById("ra").onclick=function(){
+ var b=this;
+ if(!rc){rc=true;b.textContent="Confirmer le reset ?";b.style.background="var(--hot)";b.style.color="#fff";rt=setTimeout(rback,4000);return}
+ clearTimeout(rt);P.forEach(function(p){p.hp=p.max;p.st=[];p.dur={};p.cdel=false});rback();render();
+};
 document.getElementById("nx").onclick=function(){
  R++;try{localStorage.setItem("pvjdr_r",R)}catch(e){}
  var ended=[];
@@ -158,7 +171,7 @@ document.getElementById("list").onclick=function(e){
  else if(a==="xpok"){var t2=parseInt(c.querySelector(".xs").value,10),l2=parseInt(c.querySelector(".xl").value,10);if(l2>0)p.lvl=l2;if(t2>0){p.xpMax=t2;if(p.xp==null)p.xp=0}p.xed=false}
  else if(a==="lvup"){p.lvl=(p.lvl||1)+1;p.xp=Math.max(0,(p.xp||0)-p.xpMax);p.xed=true}
  else if(a==="edit")p.ed=!p.ed;
- else if(a==="editok"){var nn=c.querySelector(".en").value.trim(),mm=parseInt(c.querySelector(".em").value,10),ll=parseInt(c.querySelector(".el").value,10);if(nn)p.name=nn;if(mm>0){p.max=mm;p.hp=Math.min(p.hp,mm)}if(ll>0)p.lvl=ll;p.ed=false}
+ else if(a==="editok"){var nn=c.querySelector(".en").value.trim(),mm=parseInt(c.querySelector(".em").value,10),ll=parseInt(c.querySelector(".el").value,10);if(nn)p.name=nn;p.job=c.querySelector(".ej").value.trim();if(mm>0){p.max=mm;p.hp=Math.min(p.hp,mm)}if(ll>0)p.lvl=ll;p.ed=false}
  else if(a==="del"){if(!p.cdel){p.cdel=true}else P=P.filter(function(x){return x!==p})}
  render();
 };
