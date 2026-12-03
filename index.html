@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Veilleur</title>
+<meta name="theme-color" content="#1b1530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Le Veilleur">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
+<style>
+:root{--bg:#1b1530;--card:#271f45;--line:#4a3d7a;--ink:#f4efff;--mute:#a79cc9;--gold:#ffc83d;--hot:#ff4d3d;--ok:#4fd08a;--trail:#e8372c;--chip:#3a2f66;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1edfa;--card:#fff;--line:#c9bfe6;--ink:#241a45;--mute:#6a5f8e;--chip:#e6defa;color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font:28px/1.1 "Russo One",Impact,sans-serif;margin:6px 0 14px;letter-spacing:.5px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+input{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-width:0}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.add .n{flex:1 1 140px}.add .m{width:90px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--chip);color:var(--ink)}
+button.go{background:var(--gold);color:#2a1d00;font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.name{font:22px "Russo One",Impact,sans-serif}
+.pv{font:20px "Russo One",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.pv small{color:var(--mute);font-size:14px}
+.gauge{position:relative;height:30px;margin:8px 0;border:3px solid var(--gold);border-radius:6px;background:#0d0a1a;overflow:hidden;transform:skewX(-12deg)}
+.gauge i{position:absolute;left:0;top:0;bottom:0;display:block}
+.trail{background:var(--trail);transition:width .9s ease .4s}
+.fill{background:linear-gradient(#ffe27a,var(--gold) 55%,#e0a000);transition:width .25s ease,background .3s}
+.fill.mid{background:linear-gradient(#ffb36b,#ff8a1f 55%,#d96800)}
+.fill.low{background:linear-gradient(#ff8a7a,var(--hot) 55%,#c01f12)}
+.gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.35) calc(10% - 2px) 10%)}
+.ko{font:14px "Russo One",Impact,sans-serif;color:var(--hot);margin-left:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.row .amt{width:72px;padding:8px}
+.dmg{background:var(--hot);color:#fff}.heal{background:var(--ok);color:#06280f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:8px;margin-top:6px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px}
+.chip.on{background:#6b3fd1;border-color:#a98aff;color:#fff}
+.panel{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:8px}
+.panel .chips{margin:0 0 8px}
+.tools{display:flex;gap:6px;margin-left:auto}
+.tools button{padding:8px 10px;background:transparent;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px;border:2px dashed var(--line);border-radius:12px}
+.turn{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#rd{font:20px "Russo One",Impact,sans-serif;margin-right:auto}
+.msg{color:var(--gold);min-height:20px;margin-bottom:10px;font-size:14px}
+.cb{padding:4px 9px;margin-left:2px;border-radius:999px;background:rgba(255,255,255,.2);color:inherit;line-height:1}
+.chip.on b{margin:0 2px;font-weight:600}
+.xp{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.xtop{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.lv{font:15px "Russo One",Impact,sans-serif;color:#5ec8ff}
+.xg{height:12px;margin:6px 0;border:2px solid #5ec8ff;border-radius:4px;background:#0d0a1a;overflow:hidden;transform:skewX(-12deg)}
+.xg i{display:block;height:100%;background:linear-gradient(#a6e4ff,#5ec8ff 55%,#2a9bd6);transition:width .4s}
+.xin{width:84px;padding:8px}
+.xb{background:#2a9bd6;color:#fff}
+.fl{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+@media (prefers-reduced-motion:reduce){.trail,.fill,.xg i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Le Veilleur</h1>
+<div class="turn"><span id="rd">Tour 1</span><button class="go" id="nx">Tour suivant</button><button id="rs" aria-label="Remettre au tour 1">↺</button></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="add">
+<input class="n" id="nm" placeholder="Nom du joueur" aria-label="Nom du joueur" autocomplete="off">
+<input class="m" id="mx" type="number" min="1" inputmode="numeric" placeholder="PV" aria-label="PV max">
+<button class="go" id="addb">Ajouter</button>
+</div>
+<div id="list"></div>
+</div>
+<script>
+var ST=["Affaibli","Aveuglé","Étourdi","Immobilisé","Paralysé","Ralenti","Renversé","Surpris","Invalide","Empoisonné"];
+var P=[];
+try{P=JSON.parse(localStorage.getItem("pvjdr")||"[]")}catch(e){P=[]}
+function save(){try{localStorage.setItem("pvjdr",JSON.stringify(P))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pct(p){return Math.max(0,Math.min(100,p.hp/p.max*100))}
+function cls(p){var x=pct(p);return x>50?"":x>25?"mid":"low"}
+function xpBlock(p){
+ var xe=p.xed?'<div class="panel"><div class="row" style="margin:0"><label class="fl">XP du prochain niveau<input class="xs" type="number" inputmode="numeric" value="'+(p.xpMax||'')+'" style="width:110px"></label><label class="fl">Niveau<input class="xl" type="number" inputmode="numeric" value="'+(p.lvl||1)+'" style="width:70px"></label><button class="go" data-act="xpok">Valider</button></div></div>':'';
+ return xpMain(p)+xe;
+}
+function xpMain(p){
+ var lv=p.lvl||1;
+ if(!p.xpMax)return '<div class="xp"><div class="row" style="margin:0"><span class="lv">Niv. '+lv+'</span><button data-act="xpset">Définir l’XP du prochain niveau</button></div></div>';
+ var xp=p.xp||0,x=Math.min(100,xp/p.xpMax*100),full=xp>=p.xpMax;
+ return '<div class="xp"><div class="xtop"><span class="lv">Niv. '+lv+'</span><span>'+xp+' / '+p.xpMax+' XP</span></div><div class="xg"><i style="width:'+x+'%"></i></div><div class="row"><input class="xin" type="number" inputmode="numeric" placeholder="XP" aria-label="Points d’XP"><button class="xb" data-act="xpadd">+ XP</button>'+(full?'<button class="go" data-act="lvup">Niveau suivant</button>':'')+'<button data-act="xpset">Seuil</button></div></div>';
+}
+function card(p){
+ var sh=p.shown==null?pct(p):p.shown;
+ var chips=p.st.map(function(s){var d=p.dur&&p.dur[s];return '<span class="chip on">'+esc(s)+' <button class="cb" data-act="dm" data-s="'+esc(s)+'" aria-label="Moins un tour">−</button><b>'+(d?d+' t.':'∞')+'</b><button class="cb" data-act="dp" data-s="'+esc(s)+'" aria-label="Plus un tour">+</button><button class="cb" data-act="tog" data-s="'+esc(s)+'" aria-label="Enlever">✕</button></span>'}).join("");
+ var panel="";var ep=p.ed?'<div class="panel"><div class="row" style="margin:0"><label class="fl">Nom<input class="en" value="'+esc(p.name)+'" style="width:140px"></label><label class="fl">PV max<input class="em" type="number" inputmode="numeric" value="'+p.max+'" style="width:80px"></label><label class="fl">Niveau<input class="el" type="number" inputmode="numeric" value="'+(p.lvl||1)+'" style="width:70px"></label><button class="go" data-act="editok">Enregistrer</button></div></div>':'';
+ if(p.open){
+  panel='<div class="panel"><div class="chips">'+ST.map(function(s){return '<button class="chip'+(p.st.indexOf(s)>-1?' on':'')+'" data-act="tog" data-s="'+s+'">'+s+'</button>'}).join("")+'</div><div class="row" style="margin:0"><input class="cs" placeholder="Autre état…" aria-label="État personnalisé"><button data-act="cust">Ajouter</button></div></div>';
+ }
+ return '<div class="card" data-id="'+p.id+'"><div class="top"><span class="name">'+esc(p.name)+(p.hp<=0?'<span class="ko">K.O.</span>':'')+'</span><span class="pv">'+p.hp+' <small>/ '+p.max+'</small></span></div>'
+ +'<div class="gauge"><i class="trail" style="width:'+sh+'%"></i><i class="fill '+cls(p)+'" style="width:'+sh+'%"></i></div>'
+ +'<div class="chips">'+chips+'</div>'
+ +'<div class="row"><button class="dmg" data-act="q" data-n="-5">−5</button><button class="dmg" data-act="q" data-n="-1">−1</button><button class="heal" data-act="q" data-n="1">+1</button><button class="heal" data-act="q" data-n="5">+5</button>'
+ +'<input class="amt" type="number" min="0" inputmode="numeric" placeholder="Qté" aria-label="Quantité"><button class="dmg" data-act="dmg">Dégâts</button><button class="heal" data-act="heal">Soin</button></div>'+xpBlock(p)
+ +'<div class="row"><button data-act="open">'+(p.open?'Fermer les états':'+ État')+'</button><div class="tools"><button data-act="edit" aria-label="Modifier">Modifier</button><button data-act="del" aria-label="Retirer"'+(p.cdel?' style="background:var(--hot);color:#fff"':'')+'>'+(p.cdel?'Confirmer ?':'Retirer')+'</button></div></div>'+ep+panel+'</div>';
+}
+var R=1;try{R=parseInt(localStorage.getItem("pvjdr_r"),10)||1}catch(e){}
+function render(){
+ document.getElementById("rd").textContent="Tour "+R;
+ document.getElementById("msg").textContent="";
+ var L=document.getElementById("list");
+ L.innerHTML=P.length?P.map(card).join(""):'<div class="empty">Aucun joueur pour l’instant. Ajoute un nom et ses PV pour lancer le combat.</div>';
+ requestAnimationFrame(function(){requestAnimationFrame(function(){
+  P.forEach(function(p){
+   var c=L.querySelector('[data-id="'+p.id+'"]');if(!c)return;
+   var x=pct(p);c.querySelector(".trail").style.width=x+"%";c.querySelector(".fill").style.width=x+"%";p.shown=x;
+  });
+ })});
+ save();
+}
+function hit(p,n){p.hp=Math.max(0,Math.min(p.max,p.hp+n))}
+document.getElementById("addb").onclick=function(){
+ var n=document.getElementById("nm"),m=document.getElementById("mx");
+ var max=parseInt(m.value,10);
+ if(!n.value.trim()||!(max>0)){(n.value.trim()?m:n).focus();return}
+ P.push({id:Date.now()+""+Math.floor(Math.random()*1000),name:n.value.trim(),max:max,hp:max,st:[],open:false});
+ n.value="";m.value="";n.focus();render();
+};
+document.getElementById("nm").onkeydown=document.getElementById("mx").onkeydown=function(e){if(e.key==="Enter")document.getElementById("addb").click()};
+document.getElementById("nx").onclick=function(){
+ R++;try{localStorage.setItem("pvjdr_r",R)}catch(e){}
+ var ended=[];
+ P.forEach(function(p){if(!p.dur)return;p.st=p.st.filter(function(s){if(!p.dur[s])return true;p.dur[s]--;if(p.dur[s]<=0){delete p.dur[s];ended.push(p.name+" : "+s);return false}return true})});
+ render();
+ if(ended.length)document.getElementById("msg").textContent="Fin d’effet — "+ended.join(", ");
+};
+document.getElementById("rs").onclick=function(){R=1;try{localStorage.setItem("pvjdr_r",1)}catch(e){}render()};
+document.getElementById("list").onclick=function(e){
+ var b=e.target.closest("button[data-act]");if(!b)return;
+ var c=b.closest(".card");var p=P.filter(function(x){return x.id===c.dataset.id})[0];if(!p)return;
+ var a=b.dataset.act;if(a!=="del")p.cdel=false;
+ if(a==="q")hit(p,parseInt(b.dataset.n,10));
+ else if(a==="dmg"||a==="heal"){var v=parseInt(c.querySelector(".amt").value,10);if(!(v>0))return;hit(p,a==="dmg"?-v:v)}
+ else if(a==="tog"){var i=p.st.indexOf(b.dataset.s);if(i>-1){p.st.splice(i,1);if(p.dur)delete p.dur[b.dataset.s]}else p.st.push(b.dataset.s)}
+ else if(a==="cust"){var t=c.querySelector(".cs").value.trim();if(!t)return;if(p.st.indexOf(t)<0)p.st.push(t)}
+ else if(a==="open")p.open=!p.open;
+ else if(a==="dp"){p.dur=p.dur||{};p.dur[b.dataset.s]=(p.dur[b.dataset.s]||0)+1}
+ else if(a==="dm"){var s=b.dataset.s,d=p.dur&&p.dur[s];if(d>1)p.dur[s]=d-1;else if(d===1){p.st.splice(p.st.indexOf(s),1);delete p.dur[s]}}
+ else if(a==="xpadd"){var v2=parseInt(c.querySelector(".xin").value,10);if(!v2)return;p.xp=Math.max(0,(p.xp||0)+v2)}
+ else if(a==="xpset")p.xed=!p.xed;
+ else if(a==="xpok"){var t2=parseInt(c.querySelector(".xs").value,10),l2=parseInt(c.querySelector(".xl").value,10);if(l2>0)p.lvl=l2;if(t2>0){p.xpMax=t2;if(p.xp==null)p.xp=0}p.xed=false}
+ else if(a==="lvup"){p.lvl=(p.lvl||1)+1;p.xp=Math.max(0,(p.xp||0)-p.xpMax);p.xed=true}
+ else if(a==="edit")p.ed=!p.ed;
+ else if(a==="editok"){var nn=c.querySelector(".en").value.trim(),mm=parseInt(c.querySelector(".em").value,10),ll=parseInt(c.querySelector(".el").value,10);if(nn)p.name=nn;if(mm>0){p.max=mm;p.hp=Math.min(p.hp,mm)}if(ll>0)p.lvl=ll;p.ed=false}
+ else if(a==="del"){if(!p.cdel){p.cdel=true}else P=P.filter(function(x){return x!==p})}
+ render();
+};
+render();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</body>
+</html>
